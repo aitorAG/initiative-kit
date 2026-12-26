@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Initiative Kit · De la decisión al despliegue</title>
+  <meta name="description" content="Perfiles OpenCode V2 y un protocolo para definir, aprobar y verificar iniciativas de software con RSC Harness. Instalación, arquitectura y estado de las pruebas.">
+  <link rel="canonical" href="https://aitorAG.github.io/initiative-kit/">
+  <meta name="theme-color" content="#17142c">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Initiative Kit">
+  <meta property="og:title" content="Initiative Kit · De la decisión al despliegue">
+  <meta property="og:description" content="Una spec aprobada, un worktree y evidencia por criterio. Consulta el flujo, la instalación y qué se ha probado.">
+  <meta property="og:url" content="https://aitorAG.github.io/initiative-kit/">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap topbar">
+      <a class="brand" href="#contenido"><img src="./mark.svg" width="34" height="34" alt="">Initiative Kit</a>
+      <nav aria-label="Navegación principal">
+        <a href="#flujo">Flujo</a>
+        <a href="#instalar">Instalación</a>
+        <a href="#estado">Estado</a>
+        <a class="repo" href="https://github.com/aitorAG/initiative-kit">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow"><span class="chip">KIT DE REPOSITORIO</span> OPENCODE V2 / RSC HARNESS</p>
+          <h1 id="titulo">De la decisión<br>al <em>despliegue.</em></h1>
+          <p class="hero-copy">Convierte una conversación de producto en una spec aprobada y un cambio con evidencia. Initiative Kit define quién decide, cómo se entrega el trabajo y qué hay que comprobar antes de cerrarlo.</p>
+          <div class="actions">
+            <a class="button" href="#instalar">Instalar el kit <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="https://github.com/aitorAG/initiative-kit/blob/main/payload/.initiative/PROTOCOL.md">Leer el protocolo <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="blueprint">
+          <svg viewBox="0 0 440 330" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#3a3259" stroke-width="1"/></pattern>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="m0 0 10 5-10 5z" fill="#bba7ff"/></marker>
+            </defs>
+            <path d="M0 0h440v330H0z" fill="url(#grid)"/>
+            <rect x="100" y="42" width="240" height="246" rx="14" fill="#211a39" fill-opacity=".82" stroke="#7965b1" stroke-dasharray="5 5"/>
+            <path d="M220 101v30 M220 179v39 M316 244h56" fill="none" stroke="#bba7ff" stroke-width="2" marker-end="url(#arrow)"/>
+            <path d="M124 77H67v151h25" fill="none" stroke="#8872b4" stroke-dasharray="5 4"/>
+            <path d="M316 156h57v-79h-56" fill="none" stroke="#8872b4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+            <rect x="124" y="55" width="192" height="46" rx="7" fill="#3e2c6d" stroke="#9176d4"/>
+            <rect x="124" y="132" width="192" height="47" rx="7" fill="#bba7ff"/>
+            <rect x="124" y="219" width="192" height="49" rx="7" fill="#202f31" stroke="#9ce5ca"/>
+            <circle cx="67" cy="77" r="6" fill="#bba7ff"/>
+            <circle cx="373" cy="156" r="6" fill="#bba7ff"/>
+            <circle cx="385" cy="244" r="12" fill="#9ce5ca"/>
+            <path d="m379 244 4 4 8-8" fill="none" stroke="#152524" stroke-width="2"/>
+            <g font-family="ui-monospace, monospace" text-anchor="middle" font-size="15" font-weight="700">
+              <text x="220" y="83" fill="#f6f0ff">01 / LEAD</text>
+              <text x="220" y="161" fill="#221635">02 / SPEC APROBADA</text>
+              <text x="220" y="249" fill="#bbf5de">03 / ENTREGA</text>
+            </g>
+            <text x="220" y="311" font-family="ui-monospace, monospace" text-anchor="middle" font-size="12" letter-spacing="2" fill="#d0c4ef">UN WORKTREE POR INICIATIVA</text>
+          </svg>
+          <figcaption><span>FIG. 01</span> Lead, spec aprobada y entrega en el mismo worktree.</figcaption>
+        </figure>
+      </div>
+      <div class="wrap evidence-strip">
+        <span class="status tested">Probado</span><span>Instalador, registro local y smoke del gate de RSC</span>
+        <a href="#estado">Piloto OpenChamber pendiente <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="wrap section" id="flujo">
+      <p class="eyebrow section-index">01 / EL FLUJO</p>
+      <h2>Que lo acordado llegue al código.</h2>
+      <p class="intro">Cuando una decisión queda en el chat, cuesta saber qué se autorizó y qué prueba el resultado. El kit mantiene la spec y los artefactos nativos del cambio en el worktree. Brain, si está conectado, aporta contexto sobre producción.</p>
+      <ol class="timeline" role="list">
+        <li><h3>Definir</h3><p>El PM abre un Lead y reúne problema, alcance y criterios de aceptación. Para ASDD, mantiene una única spec versionada. Si corresponde un cambio pequeño, aplica FTD de RSC.</p></li>
+        <li><h3>Aprobar</h3><p>Una persona autorizada aprueba la revisión exacta. El gate de spec comprueba estructura; la aprobación humana permite pasar a planificación.</p></li>
+        <li><h3>Ejecutar</h3><p>Delivery sigue el recorrido nativo de RSC en el mismo worktree. Plan aprobado, tareas listas, análisis resuelto y permisos aplicables preceden a implementar. Las decisiones de producto vuelven al PM.</p></li>
+        <li><h3>Verificar y cerrar</h3><p>Reúne evidencia por criterio y de los controles aplicables, integra a <code>main</code> y confirma el despliegue. Conserva las referencias y cierra el worktree antes de actualizar Brain.</p></li>
+      </ol>
+      <a class="inline-link" href="https://github.com/aitorAG/initiative-kit/blob/main/examples/piloto.md">Ver una spec ASDD de ejemplo (ficticia) <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="band" id="arquitectura">
+      <div class="wrap section">
+        <p class="eyebrow section-index">02 / ARQUITECTURA</p>
+        <h2>Dos perfiles principales. Seis miradas especializadas.</h2>
+        <div class="pair">
+          <article class="role"><p class="eyebrow">PRIMARY / LEAD</p><h3><code>initiative-pm</code></h3><p>Conduce la conversación, mantiene la spec, escala decisiones a la persona responsable y sigue la entrega.</p></article>
+          <article class="role"><p class="eyebrow">PRIMARY / OWNWORK</p><h3><code>initiative-delivery</code></h3><p>Recibe la revisión autorizada, coordina RSC Harness y devuelve evidencia y bloqueos al Lead.</p></article>
+        </div>
+        <p>Los especialistas asesoran en preguntas concretas, en solo lectura y sin autoridad para aprobar ni implementar.</p>
+        <ul class="specialists" role="list">
+          <li><strong>Arquitectura</strong>Contratos, dependencias y compatibilidad.</li>
+          <li><strong>Seguridad</strong>Permisos, datos y límites de confianza.</li>
+          <li><strong>Dominio</strong>Reglas, excepciones y vocabulario.</li>
+          <li><strong>UX</strong>Flujos, accesibilidad y recuperación.</li>
+          <li><strong>QA</strong>Aceptación, casos límite y regresiones.</li>
+          <li><strong>Operaciones</strong>Despliegue, observabilidad y reversión.</li>
+        </ul>
+        <p class="note"><strong>Qué se instala.</strong> Los perfiles en <code>.opencode/agents/</code> y, en <code>.initiative/</code>, el protocolo, la plantilla de proyecto y <code>control.mjs</code>, que registra revisiones, referencias y bloqueos. Los artefactos de planificación, ejecución y control corresponden a RSC Harness.</p>
+        <a class="inline-link" href="https://github.com/aitorAG/initiative-kit/tree/main/payload/.opencode/agents">Explorar los ocho perfiles <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="wrap section" id="instalar">
+      <p class="eyebrow section-index">03 / INSTALACIÓN</p>
+      <h2>Empieza con una simulación.</h2>
+      <p class="intro">Con Git y Node.js 20 o posterior, clona o descarga el <a href="https://github.com/aitorAG/initiative-kit">repositorio del kit</a>. Ejecuta cada línea por separado desde su carpeta. Sustituye <code>&lt;raíz-git&gt;</code> por la ruta de tu repositorio o worktree.</p>
+      <div class="install-grid">
+        <div class="terminal">
+          <p class="terminal-caption">TERMINAL <span>01—04</span></p>
+          <pre><code># 01 · Preview
+node install.mjs "&lt;raíz-git&gt;"
+
+# 02 · Apply
+node install.mjs "&lt;raíz-git&gt;" --apply
+
+# 03 · Check
+node install.mjs "&lt;raíz-git&gt;" --check
+
+# 04 · Remove (si quieres retirarlo)
+node install.mjs "&lt;raíz-git&gt;" --remove</code></pre>
+        </div>
+        <dl class="install-notes">
+          <dt>01 / Simula</dt><dd>Revisa el destino y resuelve colisiones antes de escribir.</dd>
+          <dt>02 / Aplica</dt><dd>Copia <code>payload/</code> y revisa el diff. Completa <code>.initiative/PROJECT.md</code> con las reglas reales.</dd>
+          <dt>03 / Comprueba</dt><dd>Verifica los archivos. <code>PROJECT.md</code> admite personalización.</dd>
+          <dt>04 / Retira</dt><dd>Usa la misma revisión del kit. Conserva el perfil personalizado y detiene la retirada si otros archivos administrados se modificaron.</dd>
+        </dl>
+      </div>
+      <a class="inline-link" href="https://github.com/aitorAG/initiative-kit/blob/main/AGENTS.md">Instrucciones para una IA instaladora <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="band" id="integraciones">
+      <div class="wrap section">
+        <p class="eyebrow section-index">04 / INTEGRACIONES</p>
+        <h2>Configura y verifica cada capa.</h2>
+        <p class="intro">El instalador copia archivos. Prepara por separado RSC, OpenChamber y, si está autorizado, Brain.</p>
+        <div class="integration-list">
+          <article><h3>RSC Harness</h3><div><p>Usa <code>@ericrisco/rsc@5.1.6</code> con target <code>opencode</code>. Revisa y aprueba el plan de onboarding antes de aplicarlo, inspecciona el diff y ejecuta <code>doctor</code>. En OpenCode y Windows no se garantiza cada hook.</p><a href="https://github.com/aitorAG/initiative-kit/blob/main/docs/RSC.md">Guía de RSC <span aria-hidden="true">↗</span></a></div></article>
+          <article><h3>OpenCode V2</h3><div><p>Comprueba <code>opencode2 --version</code> (<strong>2.6.7</strong>) y ejecuta <code>opencode2 --standalone api get /api/agent</code> desde la raíz del destino. Verifica los ocho perfiles en <code>data</code>. Usa ese binario: <code>opencode</code> puede resolver a otra instalación.</p></div></article>
+          <article><h3>OpenChamber</h3><div><p>Abre el destino con un servidor OpenCode V2, un modelo autorizado y Agent Control Tool habilitado. Comprueba la versión efectiva del servidor por separado. En un piloto, verifica que puedes elegir <code>initiative-pm</code> en <strong>New lead</strong>, usar los especialistas y delegar a <code>initiative-delivery</code> como <code>ownWork</code> en el mismo worktree.</p><a href="https://docs.openchamber.dev/opencode-server/">Servidor OpenCode <span aria-hidden="true">↗</span></a> · <a href="https://docs.openchamber.dev/agent-control-tool/">Agent Control Tool <span aria-hidden="true">↗</span></a> · <a href="https://docs.openchamber.dev/leads/">Guía de Leads <span aria-hidden="true">↗</span></a></div></article>
+          <article><h3>RSC Brain <small>Opcional</small></h3><div><p>Conecta el endpoint <code>/mcp</code> de un Brain autorizado, completa OAuth en el navegador con acceso de lectura y comprueba asociación y lectura real desde el host que lo usará. Si falta el servicio o la asociación, informa de la limitación y solicita permiso antes de aprovisionar o vincular.</p><a href="https://github.com/ericrisco/rsc-brain/blob/main/DOCS.md#connect-your-agent">Conexión y OAuth <span aria-hidden="true">↗</span></a> · <a href="https://docs.openchamber.dev/mcp/">MCP en OpenChamber <span aria-hidden="true">↗</span></a> · <a href="https://opencode.ai/docs/mcp-servers/">MCP en OpenCode V2 <span aria-hidden="true">↗</span></a></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="seguridad">
+      <p class="eyebrow section-index">05 / SEGURIDAD</p>
+      <h2>Las aprobaciones tienen dueño.</h2>
+      <div class="boundary">
+        <ul>
+          <li>El instalador comprueba colisiones y rechaza enlaces simbólicos en las rutas administradas.</li>
+          <li>El registro local comprueba hashes y presencia de referencias. No autentica al aprobador, no valida el contenido de la evidencia ni concede permisos.</li>
+          <li>Se aplican los controles nativos y las autorizaciones del proyecto, también para ejecutar, integrar, desplegar o publicar.</li>
+          <li>Las credenciales quedan fuera del chat, de la configuración del kit y de los comandos. Brain recibe el estado desplegado tras cerrar el worktree, incluido un rollback confirmado si corresponde.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="status-band" id="estado">
+      <div class="wrap section">
+        <p class="eyebrow">06 / EVIDENCIA Y PRÓXIMAS COMPROBACIONES</p>
+        <h2>Qué sabemos hoy.</h2>
+        <div class="status-grid">
+          <article><h3><span class="status tested">Probado</span></h3><p><strong>15 pruebas pasadas, 1 omitida.</strong> Instalador y registro local; la omisión corresponde a permisos de symlink en Windows.</p><p><strong>Smoke del gate de RSC 5.1.6:</strong> spec válida aceptada e inválida rechazada.</p></article>
+          <article><h3><span class="status prepared">Preparado</span></h3><p>Perfiles V2, protocolo, plantilla y pasos para configurar y comprobar el entorno.</p></article>
+          <article><h3><span class="status pending">Pendiente</span></h3><p>Descubrimiento de perfiles por el CLI; piloto de Lead, especialistas y <code>ownWork</code> en OpenChamber; lectura desde el host autorizado si se conecta Brain.</p></article>
+        </div>
+        <p class="roadmap"><strong>Orden de verificación:</strong> confirmar los perfiles por CLI, probar la coordinación en OpenChamber con un piloto acotado y comprobar Brain por separado si se configura. Cada paso requiere evidencia propia.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="faq">
+      <p class="eyebrow section-index">07 / PREGUNTAS FRECUENTES</p>
+      <h2>Antes de empezar.</h2>
+      <details><summary>¿El instalador deja el entorno operativo?</summary><p>Deja los archivos del kit. La configuración de RSC Harness, OpenChamber y Brain y sus comprobaciones se hacen por separado.</p></details>
+      <details><summary>¿Puedo usar el kit sin RSC Brain?</summary><p>Sí. Registra qué fuentes desplegadas no se pudieron consultar y escala al PM si esa falta de contexto impide decidir o ejecutar de forma responsable.</p></details>
+      <details><summary>¿La spec aprobada autoriza implementar?</summary><p>Permite pasar a planificación cuando se satisface el gate aplicable. Antes de implementar, verifica también el plan, las tareas, el análisis y las autorizaciones que correspondan.</p></details>
+      <details><summary>¿Cómo pruebo el kit localmente?</summary><p>Desde la carpeta del kit, ejecuta <code>node --test test/*.test.mjs</code>. Para probar el gate de RSC con entradas positiva y negativa, consulta los requisitos del smoke en la <a href="https://github.com/aitorAG/initiative-kit/blob/main/docs/RSC.md">guía de RSC</a>.</p></details>
+      <details><summary>¿Qué hago si cambia una decisión durante la entrega?</summary><p>Delivery devuelve la decisión al PM. Si cambia la spec, el PM pide aprobación explícita de la nueva revisión y se revisan los artefactos y controles afectados antes de reanudar.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="#contenido"><img src="./mark.svg" width="34" height="34" alt="">Initiative Kit</a>
+      <nav aria-label="Documentación de referencia">
+        <a href="https://github.com/aitorAG/initiative-kit#readme">README</a>
+        <a href="https://github.com/aitorAG/initiative-kit/blob/main/payload/.initiative/PROTOCOL.md">Protocolo</a>
+        <a href="https://github.com/aitorAG/initiative-kit/blob/main/payload/.initiative/PROJECT.md">Perfil de proyecto</a>
+        <a href="https://github.com/aitorAG/initiative-kit/blob/main/docs/RSC.md">RSC</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
