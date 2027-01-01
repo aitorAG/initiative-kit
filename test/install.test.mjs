@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { run } from '../install.mjs';
 
@@ -119,4 +120,77 @@ test('rechaza .git file con gitdir inexistente', (t) => {
   fs.rmSync(path.join(f.project, '.git'), { recursive: true, force: true });
   fs.writeFileSync(path.join(f.project, '.git'), 'gitdir: ../missing-worktree\n');
   assert.throws(() => apply(f), /raíz de un repositorio Git/);
+});
+
+test('check-worktree valida los argumentos y comprueba primero la instalación local', (t) => {
+  const f = fixture(t);
+  const invoke = (...args) => run([f.project, ...args], { payload: f.payload });
+  assert.match(run(['--help']), /--check-worktree \[--base <ref>\]/);
+  assert.throws(() => invoke('--check', '--base', 'HEAD'), /--base solo se admite/);
+  assert.throws(() => invoke('--base', 'HEAD'), /--base solo se admite/);
+  assert.throws(() => invoke('--check-worktree', '--base'), /Indica una referencia Git/);
+  assert.throws(() => invoke('--check-worktree', '--base', '--check'), /Indica una referencia Git/);
+  assert.throws(() => invoke('--check-worktree', 'HEAD'), /Argumentos adicionales no válidos/);
+  assert.throws(() => invoke('--check-worktree', '--base', 'HEAD', 'extra'), /Argumentos adicionales no válidos/);
+  assert.throws(() => invoke('--check-worktree'), /Falta .*initiative-kit-manifest\.json/);
+  apply(f);
+  fs.writeFileSync(path.join(f.project, '.initiative', 'PROTOCOL.md'), 'modificado');
+  assert.throws(() => invoke('--check-worktree', '--base', 'HEAD'), /Modificado o no administrado: .initiative\/PROTOCOL.md/);
+});
+
+test('apply y check indican las rutas exactas para heredar sin tocar AGENTS.md ni el índice', (t) => {
+  const f = fixture(t);
+  const agents = path.join(f.project, 'AGENTS.md');
+  fs.writeFileSync(agents, 'instrucciones del proyecto\n');
+  const results = [apply(f), run([f.project, '--check'], { payload: f.payload })];
+  for (const result of results) {
+    assert.match(result, /no acredita la herencia/);
+    assert.match(result, /Añade manualmente referencias a \.initiative\/PROTOCOL\.md y \.initiative\/PROJECT\.md en AGENTS\.md/);
+    assert.match(result, /No versiones \.initiative\/state\//);
+    assert.deepEqual(result.split('\n').filter((line) => line.startsWith('- ')), [
+      '- .initiative/PROJECT.md',
+      '- .initiative/PROTOCOL.md',
+      '- .opencode/agents/initiative-builder.md',
+      '- .initiative/.initiative-kit-manifest.json',
+      '- AGENTS.md',
+    ]);
+  }
+  assert.equal(fs.readFileSync(agents, 'utf8'), 'instrucciones del proyecto\n');
+  assert.equal(execFileSync('git', ['-C', f.project, 'ls-files'], { encoding: 'utf8' }), '');
+});
+
+test('el manifest nuevo registra hashes LF y admite un checkout con CRLF', (t) => {
+  const f = fixture(t);
+  const relative = '.initiative/PROTOCOL.md';
+  fs.writeFileSync(path.join(f.payload, relative), 'protocolo\r\n');
+  apply(f);
+  const manifest = JSON.parse(fs.readFileSync(path.join(f.project, '.initiative', '.initiative-kit-manifest.json')));
+  const lfHash = createHash('sha256').update('protocolo\n').digest('hex');
+  assert.equal(manifest.files.find((item) => item.path === relative).hash, lfHash);
+  assert.match(run([f.project, '--check'], { payload: f.payload }), /Instalación correcta/);
+  fs.writeFileSync(path.join(f.project, relative), 'protocolo\n');
+  assert.match(run([f.project, '--check'], { payload: f.payload }), /Instalación correcta/);
+  assert.match(run([f.project, '--remove']), /conservados: 0/);
+});
+
+test('check, apply y remove aceptan manifests v1 previos con LF o CRLF', (t) => {
+  for (const newline of ['\n', '\r\n']) {
+    const f = fixture(t);
+    const relative = '.initiative/PROTOCOL.md';
+    const installed = path.join(f.project, relative);
+    const manifestPath = path.join(f.project, '.initiative', '.initiative-kit-manifest.json');
+    apply(f);
+    const manifest = JSON.parse(fs.readFileSync(manifestPath));
+    manifest.files.find((item) => item.path === relative).hash = createHash('sha256').update(`protocolo${newline}`).digest('hex');
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+    fs.writeFileSync(installed, newline === '\n' ? 'protocolo\r\n' : 'protocolo\n');
+    fs.writeFileSync(path.join(f.payload, relative), 'versión nueva\n');
+    assert.match(run([f.project, '--check'], { payload: f.payload }), /Instalación correcta/);
+    const oppositeCheckout = fs.readFileSync(installed);
+    apply(f);
+    assert.equal(fs.readFileSync(installed, 'utf8'), 'versión nueva\n');
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+    fs.writeFileSync(installed, oppositeCheckout);
+    assert.match(run([f.project, '--remove']), /conservados: 0/);
+  }
 });

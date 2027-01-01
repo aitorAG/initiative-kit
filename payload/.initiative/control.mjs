@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { lstat, mkdir, open, readFile, realpath, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { checkInheritance } from './doctor.mjs';
 
 const root = await realpath(process.cwd());
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -15,7 +16,7 @@ Acciones:
   approve-plan <slug> <ruta-relativa-plan> <referencia-humana>
       Registra referencia declarada, ruta y hash SHA-256 del plan. Requiere spec aprobada.
   ready <slug> <referencia-tareas> <evidencia-analyze>
-      Registra tareas y analyze después de ambas aprobaciones.
+      Registra tareas y analyze después de ambas aprobaciones y verifica la herencia del kit.
   block <slug> <pregunta-AC-y-contexto>
       Registra una pregunta abierta. No permite pisar un bloqueo existente.
   resume <slug> <resolución-humana> <referencia>
@@ -23,12 +24,14 @@ Acciones:
   status <slug>
       Imprime el registro y el estado de vigencia de la spec.
   check <slug>
-      Verifica aprobaciones, hashes, tareas/analyze y ausencia de bloqueo.
+      Verifica la herencia del kit, aprobaciones, hashes, tareas/analyze y ausencia de bloqueo.
   --help
       Muestra esta ayuda (exit 0).
 
 La spec está en 02-DOCS/wiki/sdd/specs/<slug>.md. El registro auxiliar declara evidencia;
 no autentica personas, no autoaprueba, no concede permisos y no sustituye RSC.
+La comprobación de herencia requiere un kit íntegro versionado en HEAD: verifica los archivos
+del kit, el manifiesto y las referencias de AGENTS.md. No comprueba el host de ejecución.
 El lock exclusivo vive junto al estado como <slug>.json.lock. Si el proceso muere dejando
 un lock obsoleto, comprueba que no haya un controlador activo para esa iniciativa y elimina
 manualmente solo ese archivo lock; después vuelve a ejecutar el comando.`;
@@ -199,8 +202,11 @@ async function main(args) {
       if (state.block) fail('No se puede marcar ready durante un bloqueo.');
       if (!state.approvals.spec || !state.approvals.plan) fail('ready requiere aprobaciones de spec y plan.');
       if (await hashFile(safeRelative(state.approvals.plan.path, 'Plan'), 'Plan') !== state.approvals.plan.hash) fail('El plan aprobado cambió; vuelva a aprobarlo.');
-      state.tasks = nonempty(rest[0], 'Referencia de tareas');
-      state.analyze = nonempty(rest[1], 'Evidencia de analyze');
+      const tasks = nonempty(rest[0], 'Referencia de tareas');
+      const analyze = nonempty(rest[1], 'Evidencia de analyze');
+      checkInheritance(root);
+      state.tasks = tasks;
+      state.analyze = analyze;
       state.ready = true;
       append(state, 'ready', { tasks: state.tasks, analyze: state.analyze });
     } else if (action === 'block') {
@@ -236,6 +242,7 @@ async function main(args) {
       if (!state.approvals.plan) fail('Falta aprobación de plan.');
       if (await hashFile(safeRelative(state.approvals.plan.path, 'Plan'), 'Plan') !== state.approvals.plan.hash) fail('El plan aprobado cambió.');
       if (!state.tasks || !state.analyze || !state.ready) fail('Faltan tareas o evidencia de analyze; ready no está satisfecho.');
+      checkInheritance(root);
       console.log('OK: aprobaciones, plan, tareas y analyze registrados; sin bloqueo ni deriva.');
       return;
     } else fail(`Acción desconocida: ${action}.\n${help}`);

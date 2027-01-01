@@ -12,6 +12,7 @@ Completa esta plantilla con referencias verificables del repositorio y acuerdos 
 ## Entorno y verificaciones
 
 - Requisitos y comandos de preparación del worktree: `<versiones, dependencias y comandos>`.
+- Recursos de metodología y skills adicionales necesarios: `<lista de recursos y skills, origen autorizado y cómo comprobar su disponibilidad en el host; indica «Ninguno» si no aplican>`. Compruébalos por separado del kit, incluso si `doctor.mjs --agents` pasa.
 - Comandos de prueba, compilación y calidad: `<comandos y dónde ejecutarlos>`.
 - Restricciones relevantes de datos, seguridad, accesibilidad o compatibilidad: `<referencias y controles aplicables>`.
 - Convenciones de ramas, worktrees y revisión: `<reglas y referencias>`.

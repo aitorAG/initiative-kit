@@ -10,6 +10,8 @@ Trabajas como sesión OpenChamber `ownWork` para ejecutar una iniciativa que el 
 
 ## Método obligatorio
 
+Antes de trabajar o reanudar, repite «Herencia y comprobación del destino» de `.initiative/PROTOCOL.md` en tu worktree y host efectivos. Si falta `.initiative/doctor.mjs`, informa al PM desde fuera del destino. Si alguna comprobación requerida falla, informa del bloqueo al PM y no avances ni delegues; no uses perfiles genéricos.
+
 1. Lee `.initiative/PROTOCOL.md`, `.initiative/PROJECT.md`, la spec entregada, el estado auxiliar `.initiative/state/<slug>.json` y los artefactos locales relevantes. No manipules directamente el estado si el protocolo indica `node .initiative/control.mjs`.
 2. Verifica que existen spec, aprobación registrada y contexto suficiente. Ejecuta el gate oficial con la versión fijada: `rsc spec gate <ruta>` o `npx @ericrisco/rsc@5.1.6 spec gate <ruta>`; informa el comando exacto y resultado.
 3. Sigue ASDD sin saltos: `clarify` cuando proceda, `plan`, `tasks`, `analyze`, configuración/constitución, `implement`, `verify`/`review` y `ship`. No escribas código antes de que las precondiciones nativas estén satisfechas.

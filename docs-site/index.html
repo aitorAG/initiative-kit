@@ -106,7 +106,7 @@
           <li><strong>QA</strong>Aceptación, casos límite y regresiones.</li>
           <li><strong>Operaciones</strong>Despliegue, observabilidad y reversión.</li>
         </ul>
-        <p class="note"><strong>Qué se instala.</strong> Los perfiles en <code>.opencode/agents/</code> y, en <code>.initiative/</code>, el protocolo, la plantilla de proyecto y <code>control.mjs</code>, que registra revisiones, referencias y bloqueos. Los artefactos de planificación, ejecución y control corresponden a RSC Harness.</p>
+        <p class="note"><strong>Qué se instala.</strong> Ocho perfiles en <code>.opencode/agents/</code> y, en <code>.initiative/</code>, <code>PROJECT.md</code>, <code>PROTOCOL.md</code>, <code>control.mjs</code>, <code>doctor.mjs</code>, <code>agents-check.mjs</code> y <code>.initiative-kit-manifest.json</code>.</p>
         <a class="inline-link" href="https://github.com/aitorAG/initiative-kit/tree/main/payload/.opencode/agents">Explorar los ocho perfiles <span aria-hidden="true">↗</span></a>
       </div>
     </section>
@@ -131,9 +131,9 @@ node install.mjs "&lt;raíz-git&gt;" --check
 node install.mjs "&lt;raíz-git&gt;" --remove</code></pre>
         </div>
         <dl class="install-notes">
-          <dt>01 / Simula</dt><dd>Revisa el destino y resuelve colisiones antes de escribir.</dd>
-          <dt>02 / Aplica</dt><dd>Copia <code>payload/</code> y revisa el diff. Completa <code>.initiative/PROJECT.md</code> con las reglas reales.</dd>
-          <dt>03 / Comprueba</dt><dd>Verifica los archivos. <code>PROJECT.md</code> admite personalización.</dd>
+          <dt>01 / Simula</dt><dd>Revisa el destino y las colisiones. Si ya tenía el kit, actualiza desde la misma revisión que usarás para comprobarlo.</dd>
+          <dt>02 / Aplica</dt><dd>Adapta <code>.initiative/PROJECT.md</code>. Con permiso, añade al <code>AGENTS.md</code> del destino, sin sustituir sus instrucciones: «Lee <code>.initiative/PROTOCOL.md</code> y <code>.initiative/PROJECT.md</code> por esas rutas literales desde la raíz del worktree. Si falta alguno, detente e informa antes de delegar».</dd>
+          <dt>03 / Comprueba</dt><dd><code>--check</code> valida la instalación local. Para comprobar qué heredará el worktree, revisa el commit de la base con <code>--check-worktree</code>.</dd>
           <dt>04 / Retira</dt><dd>Usa la misma revisión del kit. Conserva el perfil personalizado y detiene la retirada si otros archivos administrados se modificaron.</dd>
         </dl>
       </div>
@@ -144,10 +144,10 @@ node install.mjs "&lt;raíz-git&gt;" --remove</code></pre>
       <div class="wrap section">
         <p class="eyebrow section-index">04 / INTEGRACIONES</p>
         <h2>Configura y verifica cada capa.</h2>
-        <p class="intro">El instalador copia archivos. Prepara por separado RSC, OpenChamber y, si está autorizado, Brain.</p>
+        <p class="intro">Verifica por separado los archivos del kit, RSC Harness, el host OpenChamber y los recursos externos que necesite el proyecto, incluido Brain si está autorizado.</p>
         <div class="integration-list">
           <article><h3>RSC Harness</h3><div><p>Usa <code>@ericrisco/rsc@5.1.6</code> con target <code>opencode</code>. Revisa y aprueba el plan de onboarding antes de aplicarlo, inspecciona el diff y ejecuta <code>doctor</code>. En OpenCode y Windows no se garantiza cada hook.</p><a href="https://github.com/aitorAG/initiative-kit/blob/main/docs/RSC.md">Guía de RSC <span aria-hidden="true">↗</span></a></div></article>
-          <article><h3>OpenCode V2</h3><div><p>Comprueba <code>opencode2 --version</code> (<strong>2.6.7</strong>) y ejecuta <code>opencode2 --standalone api get /api/agent</code> desde la raíz del destino. Verifica los ocho perfiles en <code>data</code>. Usa ese binario: <code>opencode</code> puede resolver a otra instalación.</p></div></article>
+          <article><h3>OpenCode V2</h3><div><p>Comprueba <code>opencode2 --version</code> (<strong>2.6.7</strong>). Solo si confías en la configuración del destino, ejecuta <code>node .initiative/doctor.mjs --agents</code> desde su raíz. Usa <code>opencode2</code> para verificar los ocho perfiles; no prueba OpenChamber.</p></div></article>
           <article><h3>OpenChamber</h3><div><p>Abre el destino con un servidor OpenCode V2, un modelo autorizado y Agent Control Tool habilitado. Comprueba la versión efectiva del servidor por separado. En un piloto, verifica que puedes elegir <code>initiative-pm</code> en <strong>New lead</strong>, usar los especialistas y delegar a <code>initiative-delivery</code> como <code>ownWork</code> en el mismo worktree.</p><a href="https://docs.openchamber.dev/opencode-server/">Servidor OpenCode <span aria-hidden="true">↗</span></a> · <a href="https://docs.openchamber.dev/agent-control-tool/">Agent Control Tool <span aria-hidden="true">↗</span></a> · <a href="https://docs.openchamber.dev/leads/">Guía de Leads <span aria-hidden="true">↗</span></a></div></article>
           <article><h3>RSC Brain <small>Opcional</small></h3><div><p>Conecta el endpoint <code>/mcp</code> de un Brain autorizado, completa OAuth en el navegador con acceso de lectura y comprueba asociación y lectura real desde el host que lo usará. Si falta el servicio o la asociación, informa de la limitación y solicita permiso antes de aprovisionar o vincular.</p><a href="https://github.com/ericrisco/rsc-brain/blob/main/DOCS.md#connect-your-agent">Conexión y OAuth <span aria-hidden="true">↗</span></a> · <a href="https://docs.openchamber.dev/mcp/">MCP en OpenChamber <span aria-hidden="true">↗</span></a> · <a href="https://opencode.ai/docs/mcp-servers/">MCP en OpenCode V2 <span aria-hidden="true">↗</span></a></div></article>
         </div>
@@ -172,7 +172,7 @@ node install.mjs "&lt;raíz-git&gt;" --remove</code></pre>
         <p class="eyebrow">06 / EVIDENCIA Y PRÓXIMAS COMPROBACIONES</p>
         <h2>Qué sabemos hoy.</h2>
         <div class="status-grid">
-          <article><h3><span class="status tested">Probado</span></h3><p><strong>15 pruebas pasadas, 1 omitida.</strong> Instalador y registro local; la omisión corresponde a permisos de symlink en Windows.</p><p><strong>Smoke del gate de RSC 5.1.6:</strong> spec válida aceptada e inválida rechazada.</p></article>
+          <article><h3><span class="status tested">Probado</span></h3><p><strong>Instalador y registro local:</strong> <code>node --test test/*.test.mjs</code> desde el kit. La prueba de enlaces simbólicos puede omitirse por permisos en Windows.</p><p><strong>Smoke del gate de RSC 5.1.6:</strong> spec válida aceptada e inválida rechazada.</p></article>
           <article><h3><span class="status prepared">Preparado</span></h3><p>Perfiles V2, protocolo, plantilla y pasos para configurar y comprobar el entorno.</p></article>
           <article><h3><span class="status pending">Pendiente</span></h3><p>Descubrimiento de perfiles por el CLI; piloto de Lead, especialistas y <code>ownWork</code> en OpenChamber; lectura desde el host autorizado si se conecta Brain.</p></article>
         </div>
@@ -183,10 +183,10 @@ node install.mjs "&lt;raíz-git&gt;" --remove</code></pre>
     <section class="wrap section" id="faq">
       <p class="eyebrow section-index">07 / PREGUNTAS FRECUENTES</p>
       <h2>Antes de empezar.</h2>
-      <details><summary>¿El instalador deja el entorno operativo?</summary><p>Deja los archivos del kit. La configuración de RSC Harness, OpenChamber y Brain y sus comprobaciones se hacen por separado.</p></details>
+      <details><summary>¿Qué debe quedar en la base del worktree?</summary><p>Revisa el diff y versiona solo con autorización: los seis archivos del kit en <code>.initiative/</code>, los ocho <code>.opencode/agents/initiative-*.md</code>, <code>AGENTS.md</code> y solo las skills, metodología y configuración necesarias tras revisarlas. Excluye secretos y estado por iniciativa. Evita <code>git add .</code> y los commits automáticos. Los archivos deben estar en un commit efectivo de la base elegida, disponible en el remoto si se va a clonar.</p></details>
       <details><summary>¿Puedo usar el kit sin RSC Brain?</summary><p>Sí. Registra qué fuentes desplegadas no se pudieron consultar y escala al PM si esa falta de contexto impide decidir o ejecutar de forma responsable.</p></details>
       <details><summary>¿La spec aprobada autoriza implementar?</summary><p>Permite pasar a planificación cuando se satisface el gate aplicable. Antes de implementar, verifica también el plan, las tareas, el análisis y las autorizaciones que correspondan.</p></details>
-      <details><summary>¿Cómo pruebo el kit localmente?</summary><p>Desde la carpeta del kit, ejecuta <code>node --test test/*.test.mjs</code>. Para probar el gate de RSC con entradas positiva y negativa, consulta los requisitos del smoke en la <a href="https://github.com/aitorAG/initiative-kit/blob/main/docs/RSC.md">guía de RSC</a>.</p></details>
+      <details><summary>¿Cómo compruebo que el kit llega al worktree?</summary><p>Antes de crearlo, contrasta los archivos con el commit: desde el kit, ejecuta <code>node install.mjs "&lt;raíz-git&gt;" --check-worktree [--base &lt;ref&gt;]</code>. Una vez creado, ejecuta <code>node .initiative/doctor.mjs [--base &lt;ref&gt;]</code> desde su raíz (<code>HEAD</code> por defecto). Los corchetes indican un argumento opcional. <code>ready</code> y <code>check</code> requieren un <code>HEAD</code> Git con los archivos del kit íntegros; no verifican el host.</p></details>
       <details><summary>¿Qué hago si cambia una decisión durante la entrega?</summary><p>Delivery devuelve la decisión al PM. Si cambia la spec, el PM pide aprobación explícita de la nueva revisión y se revisan los artefactos y controles afectados antes de reanudar.</p></details>
     </section>
   </main>
